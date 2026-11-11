@@ -207,7 +207,7 @@ my-project/
 /tack analyze        # 需求分析：前置为已提供需求内容/需求文档；先读需求内容，再检索 doc/analysis 与项目 wiki，最后检索代码 → story/<story>/analysis.md（现有实现、可行性、兼容性、待确认问题）
 /tack spec <story>   # 需求规划（顶层设计与公共契约）：产出 story/<story>/spec.md
 /tack plan <story>   # 开发计划（详细设计与施工图）：产出 story/<story>/plan.md + status.yaml 的 tasks 列表
-/tack tech-design    # 技术评审文档（按需）：把目标 story 已确认的 spec/plan 重组为 doc/tech-design.md
+/tack tech-design    # 技术评审文档（用户主动要求时）：把目标 story 已确认的 spec/plan 重组为 doc/tech-design.md，内容不超出两者
 ```
 
 一个工作区可承载多个研发 story；多轮追问与追加需求就地融合到同一 `story/<story>/analysis.md`，不同主题才新建 story 或落 `doc/analysis/`。分析过程检索项目 `wiki/` 公共知识；ask 提炼的稳定导航锚点（术语→检索词/代码入口、接口→业务场景）经人工审阅后由 record 沉淀至根 wiki，调用链等易变细节只留在工作区分析文档。`status.yaml` 随环节推进自动更新状态与进度。
@@ -300,7 +300,7 @@ flowchart LR
 | `story/<story>/analysis.md` | `/tack analyze` | 需求分析：现有实现、可行性、与现有实现的兼容性、实现建议、待确认问题与讨论记录（按 story 一份） |
 | `story/<story>/spec.md` | `/tack spec <story>` | 需求规划（顶层设计与公共契约）：做什么、为什么、边界与验收 |
 | `story/<story>/plan.md` | `/tack plan <story>` | 开发计划（详细设计与施工图）：接口/SQL/验证/上线流程 + 任务清单 |
-| `doc/tech-design.md` | `/tack tech-design` | 技术评审文档（多 story 分别评审时为 `doc/tech-design-<story>.md`） |
+| `doc/tech-design.md` | `/tack tech-design`（用户主动要求时） | 技术评审文档：内容全部来自同 story 的 spec/plan（多 story 分别评审时为 `doc/tech-design-<story>.md`） |
 | `doc/test.md` | `/tack test`（按需） | 系统测试方案（可落地、可执行）；与 testcode（单测/覆盖率）区分，面向完整系统功能验证 |
 | `doc/code-review.md` | `/tack code-review`（按需） | 合并前独立审查报告（逐函数双轴分析 + 影响面） |
 | `doc/release-check.md` | `/tack release-check`（按需） | 上线检查清单（数据库/配置/接口权限/中间件申请） |
@@ -334,7 +334,7 @@ flowchart LR
 | `analyze` | an | 需求分析 / 分析需求 / 需求可行性 / 需求兼容性 / requirement analysis / analyze requirement / feasibility analysis /analyze | 建区后必经：前置为用户已提供需求内容或需求文档；先读需求内容，再检索 `doc/analysis/` 与项目 wiki，最后检索代码，按「完整闭环功能」拆研发 story 并产出 `story/<story>/analysis.md`（现有实现、可行性、兼容性、待确认问题）；需求可多条/分批追加，多轮讨论就地融合 |
 | `spec` | sp | 需求规划 / 整体设计 / requirement planning / overall design /spec | 读 `context.md` 中本 story 需求、`story/<story>/analysis.md`、wiki（root/doc，按索引检索）+ 代码事实，grep 定位后产出 `story/<story>/spec.md`（顶层设计与公共契约；产品/测试决策在本环节关闭） |
 | `plan` | p | 详细设计 / 开发计划 / 任务拆解 / detailed design / development plan / task breakdown /plan | 按 story：读已确认 spec 与 analysis，复杂任务先多方案对比与选定，再落到接口/SQL/验证方式/上线流程、模块划分与任务依赖（写入 `story/<story>/plan.md` + status.yaml tasks） |
-| `tech-design` | td | 技术方案 / 技术评审 / technical design / tech doc / tech review /tech-design | 按需：仅在需要正式评审时，把目标 story 已确认的 spec/plan 按模板重组为 `doc/tech-design.md`，不新增设计决策 |
+| `tech-design` | td | 技术方案 / 技术评审 / technical design / tech doc / tech review /tech-design | 按需：仅在用户主动要求正式评审时，把目标 story 已确认的 spec/plan 按模板重组为 `doc/tech-design.md`；内容全部来自两份文档，不新增设计决策 |
 | `code` | c | 编码 / coding / develop / write code /code | 编码前判定仓库就绪（缺仓库转 repo、缺 worktree 转 worktree）；按 tasks 依赖连续/并行开发；用户明确要求时支持仅交付代码片段 |
 | `fix` | fx | 修正 / 需求修正 / 修正代码 / requirement fix / fix requirement / code fix /fix | 需求修正（spec→plan→代码）或代码修正（代码→同步文档），保持文档与代码一致 |
 | `testcode` | tc | 单测 / 单元测试 / unit test / unit testing /testcode | 按需触发，非必经：以单测为手段做需求-代码一致性审查与缺陷发现，对照 spec/plan 验收标准核对代码、识别边界遗漏，用例暴露问题后修代码而非改测试；覆盖率 90% 是准出指标之一 |

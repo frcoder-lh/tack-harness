@@ -37,7 +37,7 @@ summary: 按 story 做需求规划——读 context.md、story/<story>/analysis.
 3. **生成 spec.md**
    - 输入: `context.md` 中本 story 的需求原文 + `story/<story>/analysis.md` + `$root/wiki/<project>/` 与 `doc/analysis/` 命中要点 + 代码事实 + `$root/harness/template/spec.md`
    - 动作: 按模板章节在 `$work/story/<story>/spec.md` 输出：背景目标与范围、需求调研与可行性（含候选实现方式、需提前决策事项）、功能场景拆分、系统与模块影响面、模块关系与交互、边界约定、验收标准（合同）、测试要点、开发估时、风险与待澄清
-   - 纪律: 对原始需求只做格式整理与梳理，不篡改原始含义；候选实现方式只到路线级，不写数据结构、接口签名、编码步骤等实现细节（属于 plan.md）
+   - 纪律: 对原始需求只做格式整理与梳理，不篡改原始含义；候选实现方式只到路线级，不写数据结构、接口签名、编码步骤等实现细节（属于 plan.md）；本环节只写 spec.md（及必要的 analysis.md 回写），不修改 `doc/tech-design.md`
 
 4. **澄清与确认（人类审阅关口）**
    - 动作: 集中展示待澄清问题、推荐取值与依据并回写答案；与研发、产品、测试确认边界、验收标准、测试要点与估时，复用已有授权。审阅通过后执行 `sh $root/harness/script/command-context.sh confirm $root <workspace> <story> spec`

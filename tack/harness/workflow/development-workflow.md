@@ -46,7 +46,7 @@ initialized → planning → developing → reviewing → merged ──close─�
 | 2.6 | 需求分析（建区后必经） | `analyze` | `$work/story/<story>/analysis.md`（现有实现、可行性、兼容性、待确认问题与讨论记录）；需求可一次多条或分批追加，按完整闭环功能拆 story | planning / progress.analyze |
 | 3 | 需求规划（顶层设计 + 公共契约，按 story） | `spec` | `story/<story>/spec.md`（调研与可行性、功能场景、边界、验收、测试要点、开发估时） | planning / progress.spec |
 | 4 | 开发计划（方案对比 + 详细设计 + 上线流程 + 任务拆解，按 story） | `plan` | `story/<story>/plan.md`（代码/接口/SQL 细节、上线流程、任务清单）、status.yaml 的 tasks 列表（全工作区汇总） | planning / progress.plan |
-| 5 | 技术评审文档（按需，仅需要正式评审时） | `tech-design` | `doc/tech-design.md`（由目标 story 的 spec/plan 重组；多 story 分别评审时 `doc/tech-design-<story>.md`） | planning / progress.tech-design |
+| 5 | 技术评审文档（按需，仅用户主动要求正式评审时） | `tech-design` | `doc/tech-design.md`（内容全部源自 spec/plan；多 story 分别评审时 `doc/tech-design-<story>.md`） | planning / progress.tech-design |
 | 6 | 编码 | `code` | worktree 内代码 | developing / progress.code |
 | 6.5 | 需求/实现修正（任意环节） | `fix` | 同步修正 spec/plan/tasks/代码 | 回到修正点所属环节 |
 | 7 | 按需命令（非主链路，见下表） | `testcode` `test` `run` `code-review` `release-check` | 各命令产物（见下表） | 仅 `progress` 事实记录 |
@@ -77,9 +77,9 @@ initialized → planning → developing → reviewing → merged ──close─�
 2.6 **analyze**（建区后必经，前置为用户已提供需求内容或需求文档）：先读需求内容（`context.md` 与本次提供的需求文档），再检索 `$work/doc/analysis/` 与 `$root/wiki/<project>/`，最后才检索代码；把需求按「完整闭环功能」拆成研发 story（与产品 story 不要求一一对应），逐 story 生成 `story/<story>/analysis.md`——现有实现（含 `仓库/路径#L12-L15` 锚点）、可行性、与现有实现的兼容性、实现建议与待确认问题；需求可一次提供多条或分先后追加，多轮追问在同一 `analysis.md` 中追加融合；需求明确前的泛代码问答走 `ask`，不与本命令混放
 3. **spec**（按 story）：以 `context.md` 中本 story 需求、`story/<story>/analysis.md`、`$root/wiki/<project>/`、`doc/analysis/`、代码事实为输入，先 grep 定位再加载相关内容，产出 `story/<story>/spec.md`（需求调研与可行性、候选实现路线、需提前决策事项、功能场景拆分、系统/模块、关系交互、边界、验收标准、测试要点、开发估时），只整理不篡改，人工确认；本环节关闭所有需要产品/测试决策的事项，确认后产品与测试退场
 4. **plan**（按 story）：以同 story 的 spec、analysis、context、项目 wiki 与代码为输入（先 grep 定位），产出 `story/<story>/plan.md`；**复杂任务先过方案门禁**——委派 code-architect 并行产出 ≥2 个方案（最小改动/干净架构/务实平衡取向），输出对比表与推荐，用户选定后再拆模块；**随后拆低耦合模块、标注模块依赖图**，再逐级拆任务（deps 无环、含验证方式）；任务汇总到 status.yaml 的 `tasks`（全工作区、ID 全局唯一）；详细设计落到代码/接口/SQL 细节并给出上线流程（发布顺序、数据与配置变更顺序、灰度与回滚）；实现级「决策记录」在本环节关闭需用户决断的事项；简单任务可声明跳过多方案并记录理由
-5. **tech-design**（按需）：仅在需要正式评审时，读技术模板与目标 story 已确认的 spec/plan，重组为 `doc/tech-design.md`（不新增设计决策；多 story 分别评审时按 story 命名）；飞书等外链回填工作区 status.yaml
-6. **code**：编码前先做仓库准入判定——汇总 tasks 的 repo 字段与 `story/*/plan.md` 模块划分得到涉及仓库清单，主仓库缺失转 `repo` 新建、worktree 缺失转 `worktree` 按需创建，用户拒绝致准入无法满足则 blocked；用户明确说明「只生成代码片段、不编译不运行」时进入片段模式，仅在回复交付片段（标注建议落点）、不动仓库文件。按 tasks 的 deps 拓扑调度，无依赖任务并行、有依赖串行，连续开发尽量不打扰用户；已有类似逻辑优先复用或模仿；新建目录/文件/函数/变量遵守 `harness/rule/naming.md`；plan 外的多方案自动按工程最优解实现并记录；仅在受阻、业务决策不明或模块里程碑时暂停。参考 reference：implement.md、codebase-design.md、research.md
-6.5 **fix**：需求修正走 spec→plan→tasks→代码；代码修正走代码→再评估并反向同步文档，保持四者一致
+5. **tech-design**（按需）：仅用户主动要求时，读技术模板与目标 story 已确认的 spec/plan，重组为 `doc/tech-design.md`（内容全部源自 spec/plan，不新增设计决策；用户未要求时不创建、不修改，spec/plan 变更后也不自动同步；多 story 分别评审时按 story 命名）；飞书等外链回填工作区 status.yaml
+6. **code**：编码前先做仓库准入判定——汇总 tasks 的 repo 字段与 `story/*/plan.md` 模块划分得到涉及仓库清单，主仓库缺失转 `repo` 新建、worktree 缺失转 `worktree` 按需创建，用户拒绝致准入无法满足则 blocked；用户明确说明「只生成代码片段、不编译不运行」时进入片段模式，仅在回复交付片段（标注建议落点）、不动仓库文件。按 tasks 的 deps 拓扑调度，无依赖任务并行、有依赖串行，连续开发尽量不打扰用户；已有类似逻辑优先复用或模仿；新建目录/文件/函数/变量遵守 `harness/rule/naming.md`；plan 外的多方案自动按工程最优解实现并记录；仅在受阻、业务决策不明或模块里程碑时暂停。参考 reference：implement.md、codebase-design.md、research.md；实现依据只取 plan/spec，`doc/tech-design.md` 仅作评审呈现
+6.5 **fix**：需求修正走 spec→plan→tasks→代码；代码修正走代码→再评估并反向同步文档，保持四者一致；`doc/tech-design.md` 不随修正自动同步，用户主动要求时再执行 `tech-design` 重新生成
 7. **testcode / test / run（按需命令，见上节）**：均非必经环节，只在用户主动触发时执行，AI 不在 code 完成后主动引导或询问；准入准出与执行细节以各自 `harness/cmd/dev/` 命令文件为唯一权威。testcode 参考 reference：tdd.md、code-review.md；测试凭据落位遵守 `harness/rule/security.md`（入库文档只标来源）
 8. **commit/push**：非 git 目录先 init；未关联远端先引导关联；Git 安全禁令见 `harness/rule/git-boundary.md`
 9. **merge**：只做分支操作——fetch 最新，确认源分支引用（本地分支含未推送提交 / 远程分支仅已推送提交）与目标分支；当前工作区为目标分支时就地合并，当前工作区为源分支时按 `work` 分支操作流程新建关联工作区（`parent_workspace` 指向当前工作区）执行；冲突不静默取舍，进入 `solve`；合并提交后普通推送，保护分支按平台 MR/PR 流程

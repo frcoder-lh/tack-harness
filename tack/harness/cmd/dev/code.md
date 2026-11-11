@@ -22,7 +22,7 @@ summary: 编码前先判定涉及仓库并确保就绪（主仓库缺失转 repo
 
 ## 输入源与加载
 
-输入源统一口径、三级降级、代码检索顺序与防循环放大遵守 `harness/workflow/development-workflow.md`「上下文加载原则」节与 `harness/rule/context-loading.md`；项目 wiki 检索按 `harness/rule/wiki-read.md`。本环节特化：上一阶段产物以任务所属 story 的 `story/<story>/plan.md` 为主（模块划分、逐环节落地、决策记录、任务清单），同 story 的 `spec.md` 取验收标准、`analysis.md` 取现有实现与兼容事实，`doc/tech-design.md` 如有再读；每个任务开工前按任务标题/模块/涉及接口提取关键词，plan/spec 按任务读相关章节而非每次全文重读；定位时**额外搜索类似实现**；`context.md` 仅在核对原始需求时 grep 定位。worktree 尚未创建时先用 `$root/repo/<repo-name>/` 只读检索，需要改动时按第 1 步创建 worktree
+输入源统一口径、三级降级、代码检索顺序与防循环放大遵守 `harness/workflow/development-workflow.md`「上下文加载原则」节与 `harness/rule/context-loading.md`；项目 wiki 检索按 `harness/rule/wiki-read.md`。本环节特化：上一阶段产物以任务所属 story 的 `story/<story>/plan.md` 为主（模块划分、逐环节落地、决策记录、任务清单），同 story 的 `spec.md` 取验收标准、`analysis.md` 取现有实现与兼容事实；实现依据只取 plan/spec，`doc/tech-design.md` 仅作评审呈现（如有）；每个任务开工前按任务标题/模块/涉及接口提取关键词，plan/spec 按任务读相关章节而非每次全文重读；定位时**额外搜索类似实现**；`context.md` 仅在核对原始需求时 grep 定位。worktree 尚未创建时先用 `$root/repo/<repo-name>/` 只读检索，需要改动时按第 1 步创建 worktree
 
 ## 指令内容
 
@@ -58,7 +58,7 @@ summary: 编码前先判定涉及仓库并确保就绪（主仓库缺失转 repo
      3. 严格按所属 story 的 `plan.md` 落地方案、决策记录与任务验收标准编码：仓库模式涉及多仓库时按依赖顺序改动；片段模式按依赖顺序组织片段，逐段标注所属仓库与建议落点路径
      4. 仓库模式通过本地构建/相关测试、片段模式完成约定交付后，连续执行范围内调用 `sh $root/harness/script/work-status.sh $work/status.yaml tasks complete-next <任务ID>`，一次完成当前任务并领取下一项；用户限定单任务或本批结束时使用 `tasks set <任务ID> done`。并行任务由各执行者分别 claim，禁止领取后交给无人负责的流程
    - 纪律:
-     - 不修改 spec/plan 等规划文档（发现需求问题应走 `fix` 命令，不擅自改需求）
+     - 不修改 spec/plan 等规划文档与 `doc/tech-design.md`（发现需求问题应走 `fix` 命令，不擅自改需求）
      - Git 安全禁令（force push、`reset --hard`、`--no-verify`）见 `harness/rule/git-boundary.md`
    - **多方案处理**：plan「决策记录」之外若出现方案选择，自动按工程最优解实现（与现有代码一致性、可维护性、风险最小优先），并在最终汇总与 commit 说明中记录选择与理由
 

@@ -8,6 +8,11 @@ This file is the single source of truth for tack harness release notes:
 - `release.sh` verifies before releasing that the target tag has corresponding sections in both `CHANGELOG.md` (Chinese) and `CHANGELOG.en.md` (English); release aborts if either is missing
 - CI extracts the corresponding sections from both changelogs and concatenates them as the bilingual GitHub Release body; the `check-update.sh` reminder and the `update` command's "What's new" view are sourced from both files
 
+## V0.0.25 (2026-11-11)
+
+- Improved: Planning-stage document edits land only in the target story's `spec.md` and `plan.md`—`spec` / `plan` / `fix` do not modify `doc/tech-design.md`, and spec/plan changes never auto-sync that file.
+- Improved: `tech-design` generates or updates only when you explicitly request a formal review, and every section must come from spec/plan with nothing beyond those two documents; `code` uses spec/plan as its implementation basis and treats tech-design as review presentation only.
+
 ## V0.0.24 (2026-11-01)
 
 - Added: Analysis documents produced by `ask` now start with a Summary section, followed by Findings and the Q&A log; the answer, summarize and verify flows refresh Summary and Findings together when conclusions change.

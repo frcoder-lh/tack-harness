@@ -3,20 +3,22 @@ command: tech-design
 short: td
 triggers: 技术方案, 技术文档, 技术评审, tech-design, technical design, tech doc, tech review
 params: [story 目录名（可选，默认唯一 story 或由用户选择）]
-summary: 仅在需要正式评审时，按技术模板将目标 story 已确认的 spec 与 plan 重组为技术评审文档 doc/tech-design.md（不新增设计决策；多 story 需分别评审时按 story 命名）
+summary: 仅当用户主动要求正式评审时，按技术模板将目标 story 已确认的 spec 与 plan 重组为技术评审文档 doc/tech-design.md（内容全部来自 spec/plan，不新增设计决策；用户未要求时不创建、不修改；多 story 需分别评审时按 story 命名）
 ---
 
 # tech-design 技术评审文档（按需）
 
-> development 工作流 planning 的按需环节：仅在需要正式评审时生成。
+> development 工作流 planning 的按需环节：仅当用户主动要求正式评审时生成或更新。
 > 定位：把 spec.md 与 plan.md 按技术模板重组为评审文档，内容全部来源于两者，不新增设计、不新增决策。
-> 发现评审所需信息缺失时，先回补 spec/plan（走 `fix`），不在本文档另起口径。
+> 用户未主动要求时，任何环节都不创建、不修改本文件；spec/plan 变更后也不自动同步。
+> code 阶段以 spec.md 与 plan.md 为实现依据，本文件只用于评审呈现。
+> 发现评审所需信息缺失时，回补 spec/plan（走 `fix`）后重新生成，不在本文档另起口径。
 
 ## 前置准入条件
 
 - 已确定当前工作区 `$work` 与目标 story（参数指定；未指定时只有一个 story 直接使用，多个时由用户选择）
 - 目标 story 的 spec/plan 已确认且回执有效，缺失回执时按已有文档与授权补核
-- 已确认本次需要正式评审（用户或团队评审流程触发）
+- 用户已主动要求生成或更新技术评审文档（未主动要求时不创建、不修改）
 
 ## 指令内容
 
@@ -32,8 +34,8 @@ summary: 仅在需要正式评审时，按技术模板将目标 story 已确认�
 
 3. **生成技术评审文档**
    - 动作: 在 **`$work/doc/tech-design.md`**（单一 story 评审）或 **`$work/doc/tech-design-<story>.md`**（工作区有多个 story、需分别评审）按模板输出：需求回顾与方案概述（来源 spec）、架构与模块划分、数据流、详细设计（数据模型/API/核心逻辑/异常处理）、技术选型、安全与性能设计、部署与上线方案（来源 plan）、风险与待确认
-   - 来源要求: 每个章节标注来源（spec.md / plan.md 及对应位置），内容可在两份文档中找到依据
-   - 纪律: 只做评审化重组与呈现，不新增设计事实、不新增决策；确需补充时回补 spec/plan 后重新生成
+   - 来源要求: 每个章节标注来源（spec.md / plan.md 及对应位置），内容可在两份文档中找到依据；不得出现两份文档中没有的内容
+   - 纪律: 只做评审化重组与呈现，不新增设计事实、不新增决策；确需补充时回补 spec/plan 后重新生成；本命令之外的环节（spec/plan/fix/code 等）不改动本文件，spec/plan 更新后仅在本命令被用户主动触发时重新生成
    - 多服务场景明确服务边界与调用关系，与 spec.md 的边界约定保持一致
 
 4. **审阅与外链**
@@ -51,7 +53,7 @@ summary: 仅在需要正式评审时，按技术模板将目标 story 已确认�
 ## 后置完成检验
 
 - [ ] `$work/doc/tech-design.md`（或多 story 时的 `doc/tech-design-<story>.md`）章节与模板一致，覆盖 spec/plan 全部范围
-- [ ] 每个章节标注来源，内容可在 spec.md / plan.md 找到依据，无新增设计决策
+- [ ] 用户主动要求了本次生成/更新；每个章节标注来源，内容可在 spec.md / plan.md 找到依据，无两份文档之外的内容与新增决策
 - [ ] 影响的服务/仓库清单明确，边界与 spec 一致
 - [ ] 用户/评审人已审阅确认；外链（如有）已回填
 - [ ] `$work/status.yaml` 已同步（progress.tech-design=true）
